@@ -1,0 +1,11 @@
+*.db
+*.db-journal
+.DS_Store
+__pycache__/
+
+# Local working notes
+notes/
+
+# Editor settings
+.vscode/
+*.session.sql
