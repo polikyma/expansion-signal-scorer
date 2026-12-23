@@ -4,9 +4,11 @@
 -- account), so there is no join fan-out. For the counts to differ, accounts would have to
 -- contain duplicate account_ids.
 
+-- name: user_rows
 SELECT COUNT(*) AS user_rows
 FROM users;
 
+-- name: joined_rows
 SELECT 
     COUNT(*) AS joined_rows,
     COUNT(A.account_id) AS matched_rows
@@ -21,6 +23,7 @@ LEFT JOIN accounts A
 -- Found: 8 users have unusable emails: 6 blank (one is only spaces), one "n/a"
 -- and one with nothing after the @. All 8 are left out of matching.
 
+-- name: unusable_users
 WITH cleaned AS (
     SELECT
         user_id, 
@@ -53,6 +56,7 @@ WHERE
 -- Found: 7 user_ids appear twice. 3 of them have different capitalization in their
 -- emails, so SELECT DISTINCT * would miss them. Matching counts DISTINCT user_id instead.
 
+-- name: duplicate_users
 SELECT 
     user_id,
     COUNT(*) AS times_listed,
@@ -69,6 +73,7 @@ HAVING COUNT(*) > 1;
 -- Limitation: This list only covers the providers seen in this data. A provider that 
 -- isn't listed (hotmail.com, aol.com) would be counted as a company. 
 
+-- name: personal_users
 WITH cleaned AS (
     SELECT
         user_id, 
@@ -98,6 +103,7 @@ WHERE
 --        216 company users + 76 personal users + 8 unusable users = 300 distinct users,
 --        which matches SELECT COUNT(DISTINCT user_id) FROM users (300).
 
+-- name: user_groups
 WITH cleaned AS (
     SELECT
         user_id, 
@@ -123,6 +129,7 @@ SELECT
 FROM domains
 GROUP BY user_group;
 
+-- name: total_users
 SELECT COUNT(DISTINCT user_id) AS total_users FROM users;
 
 
@@ -134,6 +141,7 @@ SELECT COUNT(DISTINCT user_id) AS total_users FROM users;
 -- two different companies (dovetailhq.example and copperline.example). Scoring allows
 -- this, so these accounts' devices count toward both domains. Known limitation.
 
+-- name: shared_accounts
 WITH cleaned AS (
     SELECT 
         user_id,

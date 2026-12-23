@@ -81,6 +81,9 @@ I built this to practice SQL, with Claude Code as a reviewer. Claude Code wrote 
 generator, the database setup and the scoring CTEs after the first one. I wrote the
 matching query and the checks, and Claude Code reviewed each one by running it.
 
+I also wrote `runner.py`, one step at a time: Claude Code explained each concept with an
+example on different data, then reviewed my code by running it.
+
 What the review caught:
 
 - A join on the wrong columns still returned the expected 307 rows, so the check looked
@@ -91,6 +94,8 @@ What the review caught:
   text into 0, so the query ran without errors and returned whole emails.
 - A grouped query selected a column that was neither grouped nor aggregated. SQLite ran it
   and silently showed one of two values. Postgres would have refused.
+- In `runner.py`, I wrote `conn.commit` without the parentheses. Python gives no error for
+  that and the row count would have looked right, but the rows would not have been saved.
 
 What I checked myself:
 
@@ -101,6 +106,8 @@ What I checked myself:
   from the raw rows. All three scores matched.
 - Whether dovetailhq's growth belongs to it, since its account is shared (see Findings).
 - That the hard-coded personal domain list was too narrow (see Known limitations).
+- My top 3 first came out as `[1, 2, 3]`. I printed the list to debug, and asked Claude for
+  help - turns out I was reading the wrong column.
 
 ## How to run it
 
@@ -111,6 +118,15 @@ sqlite3 signals.db < sql/setup.sql                                          # bu
 sqlite3 -readonly -box -nullvalue NULL signals.db < sql/scoring.sql         # top 10
 sqlite3 -readonly -box -nullvalue NULL signals.db < sql/checks.sql          # checks
 ```
+
+Or run everything at once with Python 3.9 or newer, from the project folder:
+
+```sh
+python3 runner.py
+```
+
+It rebuilds the database, prints the result of each check, and prints the
+top 3 companies. It doesn't stop on a bad result yet. That's the next step.
 
 The data in `data/` is synthetic, made by `scripts/generate_data.py`. The company names
 are invented.
